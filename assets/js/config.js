@@ -93,7 +93,7 @@ window.SORXTY_CONFIG = {
     },
     {
       name: 'Lua / FiveM',
-      level: 64,
+      level: 88,
       color: '#8b9cff',
       desc: 'FiveM istemci–sunucu mantığı, oyun modları ve QBCore/Qbox scriptleri.',
       tags: ['FiveM', 'QBCore', 'Qbox']
@@ -107,7 +107,7 @@ window.SORXTY_CONFIG = {
     },
     {
       name: 'C / C++',
-      level: 38,
+      level: 96,
       color: '#00599c',
       desc: 'Düşük seviyeli programlama, bellek yönetimi ve performans odaklı araçlar.',
       tags: ['C', 'C++', 'Bellek', 'Performans']
@@ -121,7 +121,7 @@ window.SORXTY_CONFIG = {
     },
     {
       name: 'MySQL',
-      level: 48,
+      level: 78,
       color: '#22d3ee',
       desc: 'İlişkisel veritabanı tasarımı ve sorgu optimizasyonu.',
       tags: ['Database', 'SQL']

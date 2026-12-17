@@ -4,14 +4,14 @@
    ══════════════════════════════════════════════════════════════════ */
 
 :root {
-  --bg: #08090d;
-  --card: rgba(9, 10, 16, 0.42);
-  --glass: rgba(15, 16, 24, 0.78);
+  --bg: #080809;
+  --card: rgba(13, 13, 16, 0.5);
+  --glass: rgba(16, 16, 20, 0.82);
   --line: rgba(255, 255, 255, 0.085);
   --line-strong: rgba(255, 255, 255, 0.22);
   --text: #ffffff;
-  --dim: #9da2b3;
-  --mute: #5f6370;
+  --dim: #a0a3ad;
+  --mute: #63656e;
   --accent: #8b9cff;
   --accent-2: #5eead4;
   --accent-rgb: 139, 156, 255;
@@ -29,7 +29,7 @@ body[data-theme="matrix"] {
   --accent-2: #a7f3d0;
   --accent-rgb: 74, 222, 128;
   --accent-2-rgb: 167, 243, 208;
-  --bg: #040a06;
+  --bg: #030804;
 }
 
 body[data-theme="crimson"] {
@@ -37,7 +37,7 @@ body[data-theme="crimson"] {
   --accent-2: #fda4af;
   --accent-rgb: 251, 113, 133;
   --accent-2-rgb: 253, 164, 175;
-  --bg: #0a0406;
+  --bg: #090304;
 }
 
 body[data-theme="violet"] {
@@ -45,7 +45,7 @@ body[data-theme="violet"] {
   --accent-2: #67e8f9;
   --accent-rgb: 192, 132, 252;
   --accent-2-rgb: 103, 232, 249;
-  --bg: #08040f;
+  --bg: #08030d;
 }
 
 body[data-theme="ember"] {
@@ -53,7 +53,7 @@ body[data-theme="ember"] {
   --accent-2: #fb923c;
   --accent-rgb: 251, 191, 36;
   --accent-2-rgb: 251, 146, 60;
-  --bg: #0c0803;
+  --bg: #0a0703;
 }
 
 /* ── Reset ─────────────────────────────────────────────────── */
@@ -79,7 +79,7 @@ body {
 }
 
 body {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='7' fill='none' stroke='%23000000' stroke-opacity='.55' stroke-width='4'/%3E%3Ccircle cx='13' cy='13' r='7' fill='none' stroke='%23ffffff' stroke-width='1.6'/%3E%3Ccircle cx='13' cy='13' r='1.8' fill='%23ffffff'/%3E%3Cpath d='M13 1v5M13 20v5M1 13h5M20 13h5' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round' opacity='.8'/%3E%3C/svg%3E") 13 13, crosshair;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='7' fill='none' stroke='%23000000' stroke-opacity='.45' stroke-width='3.6'/%3E%3Ccircle cx='12' cy='12' r='7' fill='none' stroke='%23ffffff' stroke-opacity='.9' stroke-width='1.4'/%3E%3Ccircle cx='12' cy='12' r='2.4' fill='%23ffffff' stroke='%23000000' stroke-opacity='.4' stroke-width='1.4'/%3E%3C/svg%3E") 12 12, default;
 }
 
 a,
@@ -91,7 +91,7 @@ button,
 input[type="range"],
 .ctx-item,
 .mp-progress {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='8.5' fill='none' stroke='%23000000' stroke-opacity='.55' stroke-width='4.5'/%3E%3Ccircle cx='14' cy='14' r='8.5' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='14' cy='14' r='3' fill='%238b9cff'/%3E%3C/svg%3E") 14 14, pointer;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='%23000000' stroke-opacity='.5' stroke-width='4.4'/%3E%3Ccircle cx='14' cy='14' r='9' fill='%23ffffff' fill-opacity='.1' stroke='%23ffffff' stroke-opacity='.95' stroke-width='1.8'/%3E%3Ccircle cx='14' cy='14' r='3.2' fill='%238b9cff'/%3E%3C/svg%3E") 14 14, pointer;
 }
 
 input,
@@ -161,7 +161,7 @@ svg {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 45%, rgba(15, 17, 30, 0.55) 0%, rgba(4, 5, 9, 0.9) 100%);
+  background: radial-gradient(circle at 50% 45%, rgba(24, 25, 29, 0.65) 0%, rgba(5, 5, 6, 0.94) 100%);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   cursor: pointer;
@@ -274,25 +274,25 @@ body.site-entered .bottom-visualizer {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 42%, #171a2a 0%, #0c0d14 52%, #050508 100%);
+  background: radial-gradient(circle at 50% 45%, #18191d 0%, #0c0c0e 55%, #050506 100%);
   overflow: hidden;
   transition: background 0.8s ease;
 }
 
 body[data-theme="matrix"] .background-backdrop {
-  background: radial-gradient(circle at 50% 42%, #0d1f15 0%, #060f0a 52%, #020503 100%);
+  background: radial-gradient(circle at 50% 45%, #121815 0%, #0a0d0b 55%, #040505 100%);
 }
 
 body[data-theme="crimson"] .background-backdrop {
-  background: radial-gradient(circle at 50% 42%, #2a1118 0%, #12070a 52%, #050203 100%);
+  background: radial-gradient(circle at 50% 45%, #1a1314 0%, #0d0a0b 55%, #050404 100%);
 }
 
 body[data-theme="violet"] .background-backdrop {
-  background: radial-gradient(circle at 50% 42%, #20123a 0%, #0e0819 52%, #05020a 100%);
+  background: radial-gradient(circle at 50% 45%, #17131d 0%, #0b0a0f 55%, #050408 100%);
 }
 
 body[data-theme="ember"] .background-backdrop {
-  background: radial-gradient(circle at 50% 42%, #2a1c0c 0%, #120c05 52%, #060301 100%);
+  background: radial-gradient(circle at 50% 45%, #1b1610 0%, #0d0b09 55%, #050403 100%);
 }
 
 .bg-banner {
@@ -309,13 +309,13 @@ body[data-theme="ember"] .background-backdrop {
 .mist-layer {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.035) 0%, transparent 68%);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
 }
 
 .vignette {
   position: absolute;
   inset: 0;
-  box-shadow: inset 0 0 160px rgba(0, 0, 0, 0.95);
+  box-shadow: inset 0 0 150px rgba(0, 0, 0, 0.95);
 }
 
 .ambient-glow {
@@ -323,9 +323,25 @@ body[data-theme="ember"] .background-backdrop {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb), 0.34) 0%, transparent 62%);
-  opacity: 0.35;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.13) 0%, transparent 68%);
+  opacity: 0.45;
   transition: background 1.2s ease, opacity 1s ease;
+}
+
+body[data-theme="matrix"] .ambient-glow {
+  background: radial-gradient(circle at 50% 50%, rgba(34, 197, 94, 0.16) 0%, transparent 68%);
+}
+
+body[data-theme="crimson"] .ambient-glow {
+  background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.16) 0%, transparent 68%);
+}
+
+body[data-theme="violet"] .ambient-glow {
+  background: radial-gradient(circle at 50% 50%, rgba(192, 132, 252, 0.16) 0%, transparent 68%);
+}
+
+body[data-theme="ember"] .ambient-glow {
+  background: radial-gradient(circle at 50% 50%, rgba(251, 146, 60, 0.16) 0%, transparent 68%);
 }
 
 #bgCanvas {

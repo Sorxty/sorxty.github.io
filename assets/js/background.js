@@ -124,8 +124,8 @@
       buildTechs();
     }
 
-    /* ── Çizim: DNA sarmalı ── */
-    function drawHelix(pal, bass) {
+    /* ── Çizim: DNA sarmalı (Zodi4c tarzı monokrom beyaz) ── */
+    function drawHelix(bass) {
       const amp = HELIX_AMP();
       const cx = W / 2;
 
@@ -148,7 +148,7 @@
           if (i === 0) ctx.moveTo(x, p.y);
           else ctx.lineTo(x, p.y);
         }
-        ctx.strokeStyle = `rgba(${pal.b.join(',')}, ${(0.22 + bass * 0.16).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.22 + bass * 0.16).toFixed(3)})`;
         ctx.lineWidth = 1.25 + bass * 0.9;
         ctx.stroke();
       }
@@ -162,7 +162,7 @@
         const a = 0.05 + (1 - depth) * 0.09;
         const grad = ctx.createLinearGradient(p.x1, p.y, p.x2, p.y);
         grad.addColorStop(0, `rgba(255,255,255,${(a + 0.08).toFixed(3)})`);
-        grad.addColorStop(1, `rgba(${pal.b.join(',')},${(a + 0.1).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(255,255,255,${(a + 0.12).toFixed(3)})`);
         ctx.beginPath();
         ctx.moveTo(p.x1, p.y);
         ctx.lineTo(p.x2, p.y);
@@ -173,14 +173,12 @@
       // Düğüm noktaları
       for (const p of helix) {
         const pairs = [[p.x1, p.z, 0], [p.x2, -p.z, 1]];
-        for (const [x, z, strand] of pairs) {
+        for (const [x, z] of pairs) {
           const rr = Math.max(0.7, 1.4 + (z + 1) * 0.75 + bass * 1.3);
           const a = Math.min(0.95, 0.3 + (z + 1) * 0.3 + bass * 0.15);
           ctx.beginPath();
           ctx.arc(x, p.y, rr, 0, Math.PI * 2);
-          ctx.fillStyle = strand === 0
-            ? `rgba(255,255,255,${a.toFixed(3)})`
-            : `rgba(${pal.b.join(',')},${(a * 0.9).toFixed(3)})`;
+          ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`;
           ctx.fill();
         }
       }
@@ -227,8 +225,8 @@
       }
     }
 
-    function drawAmbient(pal, bass, dim) {
-      ctx.lineWidth = 1.05 + bass * 0.5;
+    function drawAmbient(bass, dim) {
+      ctx.lineWidth = 1.05 + bass * 0.45;
       for (let i = 0; i < ambient.length; i++) {
         const a = ambient[i];
         for (let j = i + 1; j < ambient.length; j++) {
@@ -238,11 +236,11 @@
           if (Math.abs(dx) > AMBIENT_CONN || Math.abs(dy) > AMBIENT_CONN) continue;
           const dist = Math.hypot(dx, dy);
           if (dist < AMBIENT_CONN) {
-            const alpha = (1 - dist / AMBIENT_CONN) * (0.32 + bass * 0.22) * dim;
+            const alpha = Math.min(0.7, (1 - dist / AMBIENT_CONN) * (0.34 + bass * 0.24)) * dim;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = `rgba(210,220,255,${alpha.toFixed(3)})`;
+            ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
             ctx.stroke();
           }
         }
@@ -251,23 +249,23 @@
         const mdy = a.y - mouse.y;
         const md = Math.hypot(mdx, mdy);
         if (md < MOUSE_CONN) {
-          const alpha = (1 - md / MOUSE_CONN) * 0.42 * dim;
+          const alpha = (1 - md / MOUSE_CONN) * 0.45 * dim;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(mouse.x, mouse.y);
-          ctx.strokeStyle = `rgba(${pal.b.join(',')},${alpha.toFixed(3)})`;
-          ctx.lineWidth = 1.1;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.2;
           ctx.stroke();
-          ctx.lineWidth = 1.05 + bass * 0.5;
+          ctx.lineWidth = 1.05 + bass * 0.45;
         }
       }
 
       for (const n of ambient) {
-        const rr = n.r + bass * 0.8;
+        const rr = n.r + bass * 0.45;
         ctx.beginPath();
         ctx.arc(n.x, n.y, rr, 0, Math.PI * 2);
-        const a = Math.min(0.85, (0.42 + bass * 0.3) * dim);
-        ctx.fillStyle = `rgba(222,228,246,${a.toFixed(3)})`;
+        const a = Math.min(0.85, (0.5 + bass * 0.28) * dim);
+        ctx.fillStyle = `rgba(215, 220, 232, ${a.toFixed(3)})`;
         ctx.fill();
       }
     }
@@ -394,7 +392,6 @@
       const k = dt / 16.67;
 
       const st = SX.state;
-      const pal = st.palette;
       const bass = st.bass || 0;
       phase += (0.00042 + bass * 0.0007) * dt;
 
@@ -405,7 +402,7 @@
       const fade = reduced ? 1 : Math.min(1, (now - (frame.t0 || (frame.t0 = now))) / 1400);
       ctx.globalAlpha = fade;
 
-      if (isDna) drawHelix(pal, bass);
+      if (isDna) drawHelix(bass);
 
       updateAmbient(k);
 
@@ -417,12 +414,12 @@
         if (r.alpha < 0.02 || r.radius > r.max) { ripples.splice(i, 1); continue; }
         ctx.beginPath();
         ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${pal.b.join(',')},${r.alpha.toFixed(3)})`;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(r.alpha * 0.9).toFixed(3)})`;
         ctx.lineWidth = 1.4;
         ctx.stroke();
       }
 
-      drawAmbient(pal, bass, isMist ? 0.34 : 1);
+      drawAmbient(bass, isMist ? 0.34 : 1);
       if (!isMist) drawTechs(k);
       updateMeteors(now);
 
@@ -491,10 +488,9 @@
       ctx.clearRect(0, 0, W, H);
 
       const st = SX.state;
-      const pal = st.palette;
       const spec = st.spectrum;
-      const bw = 4;
-      const gap = 3;
+      const bw = 3;
+      const gap = 3.5;
       const step = bw + gap;
       const count = Math.max(10, Math.floor(W / step));
       const startX = (W - (count * step - gap)) / 2;
@@ -515,7 +511,9 @@
         const h = 2 + v * (H - 10);
         const x = startX + i * step;
         const y = H - h;
-        ctx.fillStyle = `rgba(${pal.a.join(',')}, ${(0.16 + v * 0.5).toFixed(3)})`;
+        // Zodi4c tarzı monokrom beyaz ekolayzer çubukları
+        const alpha = st.playing ? (0.22 + v * 0.75) : (0.08 + v * 0.35);
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, alpha).toFixed(2)})`;
         ctx.beginPath();
         if (ctx.roundRect) {
           ctx.roundRect(x, y, bw, h, 2);

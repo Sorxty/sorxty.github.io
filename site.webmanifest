@@ -4,8 +4,8 @@
   "description": "Sorxty'nin kişisel alanı — Discord durumu, projeler, yetenekler ve terminal.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b0c12",
-  "theme_color": "#0b0c12",
+  "background_color": "#080809",
+  "theme_color": "#080809",
   "icons": [
     { "src": "assets/img/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
     { "src": "assets/img/avatar.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
