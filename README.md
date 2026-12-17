@@ -8,11 +8,11 @@ Tamamen statiktir (HTML + CSS + JS) ve GitHub Pages'te yayında: **https://sorxt
 - **Giriş perdesi** — parlayan süsleme ve isim; tıkla veya Enter'a bas, içeri gir (müzik de bu tıkla başlar).
 - **Cam efektli kimlik kartı** — profil fotoğrafı kullanılmaz; dönen ışıklı kenarlık, 3B eğim, fare parlaması, çözülen başlık (`S O R X T Y`), daktilo biyografi, durum rozeti ve ziyaretçi sayacı.
 - **Discord varlığı** — [Lanyard](https://github.com/Phineas/lanyard) ile canlı durum, Spotify ilerleme çubuğu, aktivite ve tıklanınca açılan Discord kartı (fotoğrafsız).
-- **Parçacık ağı** — takımyıldız düğümleri, DNA sarmalı, yüzen teknoloji baloncukları (tıkla → detay penceresi), kayan yıldızlar, tıklama dalgaları.
-- **3 arka plan**: `dna`, `stars`, `mist` · **5 tema**: `void`, `matrix`, `crimson`, `violet`, `ember`.
+- **Parçacık ağı** — Zodi4c tarzı monokrom takımyıldız ağı, yıldız tozu, yüzen teknoloji baloncukları (tıkla → detay penceresi), kayan yıldızlar, tıklama dalgaları ve kıvılcımlar.
+- **3 arka plan**: `network`, `stars`, `mist` · **5 tema**: `void`, `matrix`, `crimson`, `violet`, `ember`.
 - **Etkileşimli terminal** — `help`, `whoami`, `skills`, `projects`, `theme`, `bg`, `music`, `open`, `cat`, `banner` ve daha fazlası.
 - **Projeler çekmecesi** (sol kenar) ve **Yetenekler çekmecesi** (sağ kenar).
-- **Müzik çalar** — Zodi4c tarzı çalma listesi: Jilet Yarası (WUHA!), Risk Al (417se), DALE (13 Killoki & Qimp), ITACHI (13 Killoki), HAYALET (Bege, 13Killoki, Swirf, Reckol), KKK DEMO (13 Killoki). Gizli YouTube oynatıcısı, `i.ytimg.com` kapakları, ilerleme çubuğu (tıkla/sürükle), ses, şarkı listesi menüsü, otomatik sonraki parça ve boşluk tuşuyla oynat/duraklat.
+- **Müzik çalar** — Zodi4c tarzı çalma listesi: Jilet Yarası (WUHA!), DALE (13 Killoki & Qimp), ITACHI (13 Killoki), HAYALET (Bege, 13Killoki, Swirf, Reckol), KKK DEMO (13 Killoki). Gizli YouTube oynatıcısı, `i.ytimg.com` kapakları, ilerleme çubuğu (tıkla/sürükle), ses, şarkı listesi menüsü, otomatik sonraki parça ve boşluk tuşuyla oynat/duraklat. Alttaki ekolayzer ve arka plan nabzı, parçanın BPM'iyle şarkı ritmine senkron atar.
 - **Sağ tık menüsü** — Discord kopyala, müzik, paneller, terminal, arka plan/tema değiştir.
 - **Dış bağlantı onayı**, Konami kodu (`↑↑↓↓←→←→BA`), sekme başlığı daktilosu, mobil uyumluluk.
 
@@ -41,7 +41,7 @@ Neredeyse tüm içerik tek dosyadan yönetilir:
 | `projects` | Sol çekmecedeki projeler (`title`, `lang`, `stars`, `desc`, `url`). `url` boşsa "bağlantı yakında" yazar. |
 | `skills` | Sağ çekmecedeki yetenekler (`name`, `level`, `color`, `desc`, `tags`). |
 | `tech` | Arka planda yüzen teknoloji baloncukları. |
-| `tracks` | Müzik çalar parçaları (`id`, isteğe bağlı `src`, `title`, `artist`, isteğe bağlı `cover`). |
+| `tracks` | Müzik çalar parçaları (`id`, isteğe bağlı `src`, `title`, `artist`, isteğe bağlı `bpm`/`beatOffset`, isteğe bağlı `cover`). |
 | `musicVolume` | Başlangıç ses seviyesi (0–1). Kullanıcının son sesi `localStorage` içinde saklanır. |
 | `visitorBase` | Ziyaretçi sayacının başlangıç değeri (her ziyarette +1). |
 | `confirmLinks` | `false` yapılırsa dış bağlantılar onay penceresi olmadan açılır. |
@@ -60,13 +60,14 @@ Neredeyse tüm içerik tek dosyadan yönetilir:
 
 ```js
 tracks: [
-  { id: 'gB7au6C0X8E', title: 'Jilet Yarası', artist: 'WUHA!' },
+  { id: 'gB7au6C0X8E', title: 'Jilet Yarası', artist: 'WUHA!', bpm: 144 },
   { title: 'Kendi parçam', artist: 'Ben', src: 'assets/audio/parcam.mp3' }
 ],
 ```
 
 - `id`: YouTube adresindeki `watch?v=` sonrası kimlik. Kapak otomatik olarak `https://i.ytimg.com/vi/<id>/hqdefault.jpg` adresinden gelir.
 - `src`: İsteğe bağlı yerel dosya. Varsa önce o denenir; çalmazsa aynı parçanın YouTube kimliğine düşülür.
+- `bpm`: Parçanın temposu. Alttaki ekolayzer ve arka plan nabzı bu ritme göre atar (yazılmazsa 142 kabul edilir). `beatOffset` ile ilk vuruşun saniye cinsinden kayması ayarlanabilir.
 - `cover`: İsteğe bağlı özel kapak adresi (`id` varsa gerekmez).
 - Gömülmeye izin vermeyen videolar otomatik atlanır. Tüm parçalar oynatılamazsa çalar sessiz kalır ve uyarı gösterir.
 

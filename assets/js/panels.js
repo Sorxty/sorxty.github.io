@@ -209,7 +209,7 @@
           '  projects          projeleri listele',
           '  open <hedef>      projeler | yetenekler | github | youtube | spotify | discord',
           '  theme <ad>        void | matrix | crimson | violet | ember',
-          '  bg <ad>           dna | stars | mist',
+          '  bg <ad>           network | stars | mist',
           '  music <komut>     play | pause | next | prev',
           '  ls / cat <dosya>  sanal dosya sistemi',
           '  banner            ASCII başlık',
@@ -275,8 +275,9 @@
         return ok(mode === 'void' ? '[OK] Varsayılan "void" temasına dönüldü.' : `[OK] Tema "${mode}" olarak ayarlandı.`);
       },
       bg(args) {
-        const names = ['dna', 'stars', 'mist'];
-        const mode = (args[0] || '').toLowerCase();
+        const names = ['network', 'stars', 'mist'];
+        let mode = (args[0] || '').toLowerCase();
+        if (mode === 'dna') mode = 'network';
         if (!mode) return out(`Geçerli arka plan: ${SX.state.bgPreset}`, `Kullanım: bg <${names.join(' | ')}>`);
         if (!names.includes(mode)) return err(`Bilinmeyen arka plan: '${mode}'. Geçerli: ${names.join(', ')}`);
         SX.setBgPreset(mode, { silent: true });

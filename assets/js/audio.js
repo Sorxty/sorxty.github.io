@@ -52,7 +52,6 @@
     let npTimer = null;
     let tickTimer = null;
     let watchdog = null;
-    let synthPhase = 0;
     let ytFailCount = 0;
 
     /* ── YouTube durumu ── */
@@ -102,6 +101,10 @@
         cover.src = src;
         cover.alt = `${t.title || 'Parça'} kapağı`;
       }
+      SX.state.bpm = clamp(Number(t.bpm) || 142, 60, 200);
+      SX.state.beatOffset = Number(t.beatOffset) || 0;
+      SX.state.musicTime = 0;
+      SX.state.musicTimeAt = 0;
     }
 
     function setPlayingUI(on) {
@@ -132,24 +135,43 @@
       npTimer = setTimeout(() => npToast.classList.remove('show'), 3000);
     }
 
-    /* ── Ekolayzer / arka plan nabzı (YouTube sesi analiz edilemediği için sentetik) ── */
-    function synth() {
-      synthPhase += 0.22;
+    /* ── Ritim motoru ──
+       YouTube sesi tarayıcıda analiz edilemediği için nabız, parçanın BPM'i ve
+       gerçek oynatma zamanından üretilir; alttaki ekolayzer ve arka plan bu
+       ritimle (vuruş → yüksel, arası → yavaşça sön) senkronize hareket eder. ── */
+    function synth(cur) {
+      const t = current() || {};
+      const bpm = clamp(Number(t.bpm) || 142, 60, 200);
+      const beatLen = 60 / bpm;
+      const off = Number(t.beatOffset) || 0;
+      const wrap = (v) => ((v % 1) + 1) % 1;
+      const kick = Math.pow(1 - wrap((cur - off) / beatLen), 2.4);
+      const half = Math.pow(1 - wrap((cur - off) / (beatLen * 2)), 2.8);
+      const eighth = Math.pow(1 - wrap((cur - off) / (beatLen / 2)), 5) * 0.28;
+
+      SX.state.bpm = bpm;
+      SX.state.energy = 0.42 + kick * 0.3;
+      SX.state.bass = clamp(0.16 + kick * 0.62 + half * 0.16 + eighth * 0.12, 0, 1);
+
       const spec = SX.state.spectrum instanceof Uint8Array && SX.state.spectrum.length === 40
         ? SX.state.spectrum
         : new Uint8Array(40);
       for (let i = 0; i < spec.length; i++) {
-        const base = 35 + 120 * Math.abs(Math.sin(synthPhase + i * 0.52));
-        spec[i] = clamp(base + Math.random() * 45, 0, 255);
+        const band = i / (spec.length - 1); // 0: bas, 1: tiz
+        const low = (1 - band) * kick * 1.05;
+        const mid = Math.max(0, 1 - Math.abs(band - 0.35) * 2.2) * half * 0.55;
+        const high = band * (eighth + kick * 0.3);
+        const texture = 0.86 + 0.14 * Math.sin(cur * (2.2 + band * 7.5) + i * 0.9);
+        const val = (0.08 + low + mid + high) * texture;
+        spec[i] = clamp(Math.round(val * 255), 0, 255);
       }
       SX.state.spectrum = spec;
-      SX.state.bass = 0.22 + 0.2 * Math.abs(Math.sin(synthPhase * 0.8));
-      SX.state.energy = 0.42;
     }
 
     function tick() {
       let cur = 0;
       let dur = 0;
+      const now = performance.now();
       if (usingLocal) {
         cur = audio.currentTime || 0;
         dur = isFinite(audio.duration) ? audio.duration : 0;
@@ -158,14 +180,18 @@
           cur = ytPlayer.getCurrentTime() || 0;
           dur = ytPlayer.getDuration() || 0;
         } catch (_) { /* yok */ }
-        if (SX.state.playing) synth();
+      }
+      if (SX.state.playing) {
+        SX.state.musicTime = cur;
+        SX.state.musicTimeAt = now;
+        synth(cur);
       }
       if (!seeking) setProgress(cur, dur);
     }
 
     function startTicker() {
       if (tickTimer) return;
-      tickTimer = setInterval(tick, 400);
+      tickTimer = setInterval(tick, 120);
       tick();
     }
 
@@ -178,6 +204,7 @@
         SX.state.spectrum = null;
         SX.state.bass = 0;
         SX.state.energy = 0;
+        SX.state.musicTimeAt = 0;
       }
     }
 

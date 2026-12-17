@@ -21,7 +21,7 @@ window.SORXTY_CONFIG = {
   ],
 
   /* ── Ziyaretçi sayacı ───────────────────────────────────── */
-  visitorBase: 1280,              // Sayaç bu sayıdan başlar, her ziyarette +1
+  visitorBase: 2120,              // Sayaç bu sayıdan başlar, her ziyarette +1 (≈2,1K)
 
   /* ── Bağlantılar ────────────────────────────────────────── */
   // Boş bıraktığın ikonlar soluk görünür ve tıklanınca "henüz eklenmedi" mesajı verir.
@@ -39,14 +39,15 @@ window.SORXTY_CONFIG = {
   /* ── Müzik çalar (YouTube + isteğe bağlı yerel ses dosyası) ──
      id  : YouTube video kimliği (kapak otomatik olarak ondan gelir)
      src : isteğe bağlı yerel dosya (örn. 'assets/audio/sarki.mp3');
-           varsa önce o denenir, çalmazsa YouTube'a düşülür.          */
+           varsa önce o denenir, çalmazsa YouTube'a düşülür.
+     bpm : şarkının temposu — alttaki ekolayzer ve arka plan nabzı bu ritme göre atar.
+     beatOffset : isteğe bağlı, ilk vuruşun saniye cinsinden kayması (varsayılan 0). */
   tracks: [
-    { id: 'gB7au6C0X8E', title: 'Jilet Yarası', artist: 'WUHA!' },
-    { id: 'CeuGpLNpFpE', title: 'Risk Al', artist: '417se' },
-    { id: 'LNqFsYgm8kM', title: 'DALE', artist: '13 Killoki & Qimp' },
-    { id: '4YoGpDZiyTc', title: 'ITACHI', artist: '13 Killoki' },
-    { id: 'xreAYlpx5aA', title: 'HAYALET', artist: 'Bege, 13Killoki, Swirf, Reckol' },
-    { id: 'j0lXarQl9Og', title: 'KKK DEMO', artist: '13 Killoki' }
+    { id: 'gB7au6C0X8E', title: 'Jilet Yarası', artist: 'WUHA!', bpm: 144 },
+    { id: 'LNqFsYgm8kM', title: 'DALE', artist: '13 Killoki & Qimp', bpm: 142 },
+    { id: '4YoGpDZiyTc', title: 'ITACHI', artist: '13 Killoki', bpm: 140 },
+    { id: 'xreAYlpx5aA', title: 'HAYALET', artist: 'Bege, 13Killoki, Swirf, Reckol', bpm: 144 },
+    { id: 'j0lXarQl9Og', title: 'KKK DEMO', artist: '13 Killoki', bpm: 142 }
   ],
   musicVolume: 0.35,
 

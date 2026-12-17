@@ -1,6 +1,7 @@
 /*
- * SORXTY — Arka plan motoru: takımyıldız düğümleri, DNA sarmalı, yüzen
- * teknoloji baloncukları, kayan yıldızlar, tıklama dalgaları ve ekolayzer.
+ * SORXTY — Arka plan motoru: Zodi4c tarzı monokrom takımyıldız ağı, yıldız
+ * tozu, yüzen teknoloji baloncukları, kayan yıldızlar, tıklama dalgaları ve
+ * şarkı ritmine göre atan alt ekolayzer.
  */
 (function () {
   'use strict';
@@ -8,6 +9,7 @@
   const SX = window.SX;
   if (!SX) return;
   const { CFG, $, clamp, rand, prefersReduced } = SX;
+  const TAU = Math.PI * 2;
 
   /* ══════════════ ARKA PLAN TUVALİ ══════════════ */
   function initBackground() {
@@ -21,49 +23,58 @@
     let DPR = 1;
 
     let ambient = [];
-    let helix = [];
+    let dust = [];
     let techs = [];
     const ripples = [];
+    const sparks = [];
     const meteors = [];
     const mouse = { x: -9999, y: -9999 };
     const techList = Array.isArray(CFG.tech) ? CFG.tech.slice() : [];
 
-    let preset = SX.state.bgPreset || 'dna';
+    const normalizePreset = (name) => (name === 'dna' ? 'network' : ['network', 'stars', 'mist'].includes(name) ? name : 'network');
+    let preset = normalizePreset(SX.state.bgPreset);
     let phase = 0;
     let last = performance.now();
     let nextMeteor = performance.now() + 6000;
     const exclusion = { x1: 0, x2: 0, y1: 0, y2: 0 };
 
-    const AMBIENT_CONN = 112;
-    const MOUSE_CONN = 150;
-    const HELIX_AMP = () => Math.min(86, W * 0.07);
+    const AMBIENT_CONN = 118;
+    const MOUSE_CONN = 160;
 
     /* ── Oluşturucular ── */
     function newAmbient(x, y) {
-      const ang = rand(0, Math.PI * 2);
+      const ang = rand(0, TAU);
       const sp = rand(0.06, 0.28);
       return {
         x: x === undefined ? rand(0, W) : x,
         y: y === undefined ? rand(0, H) : y,
         vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
         baseVx: Math.cos(ang) * sp, baseVy: Math.sin(ang) * sp,
-        r: rand(0.8, 2.1), ph: rand(0, Math.PI * 2), sp2: rand(0.01, 0.028)
+        r: rand(0.85, 1.85), big: Math.random() < 0.2,
+        ph: rand(0, TAU), sp2: rand(0.01, 0.028),
+        tw: rand(0, TAU), twSp: rand(0.02, 0.05)
       };
     }
 
     function buildAmbient() {
-      const n = reduced ? 26 : clamp(Math.floor((W * H) / 16000), 30, 74);
+      const stars = preset === 'stars';
+      const n = reduced ? 26 : clamp(Math.floor((W * H) / (stars ? 10500 : 13000)), stars ? 44 : 34, stars ? 104 : 88);
       ambient = [];
       for (let i = 0; i < n; i++) ambient.push(newAmbient());
     }
 
-    function buildHelix() {
-      helix = [];
-      const steps = 34;
-      const top = -24;
-      const step = (H + 48) / steps;
-      for (let i = 0; i <= steps; i++) {
-        helix.push({ i, y: top + i * step, x1: 0, x2: 0, z: 0 });
+    function buildDust() {
+      dust = [];
+      if (reduced) return;
+      const n = clamp(Math.floor((W * H) / 7200), 80, preset === 'stars' ? 210 : 150);
+      for (let i = 0; i < n; i++) {
+        dust.push({
+          x: rand(0, W), y: rand(0, H),
+          r: rand(0.35, 1.25),
+          vx: rand(-0.05, 0.05), vy: rand(-0.03, 0.05),
+          ph: rand(0, TAU), sp: rand(0.5, 1.8),
+          a: rand(0.12, 0.5) * (preset === 'stars' ? 1.25 : 1)
+        });
       }
     }
 
@@ -84,7 +95,7 @@
         tries < 14 && W > 980 &&
         x > exclusion.x1 && x < exclusion.x2 && y > exclusion.y1 && y < exclusion.y2
       );
-      const ang = rand(0, Math.PI * 2);
+      const ang = rand(0, TAU);
       const sp = reduced ? 0.012 : rand(0.03, 0.085);
       return {
         tech, x, y,
@@ -93,7 +104,7 @@
         life: initial ? rand(0, 520) : 0,
         maxLife: rand(560, 940),
         alpha: 0, w: 64,
-        wob: rand(0, Math.PI * 2), wobSp: rand(0.003, 0.007)
+        wob: rand(0, TAU), wobSp: rand(0.003, 0.007)
       };
     }
 
@@ -120,67 +131,30 @@
       canvas.style.height = `${H}px`;
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       buildAmbient();
-      buildHelix();
+      buildDust();
       buildTechs();
     }
 
-    /* ── Çizim: DNA sarmalı (Zodi4c tarzı monokrom beyaz) ── */
-    function drawHelix(bass) {
-      const amp = HELIX_AMP();
-      const cx = W / 2;
-
-      for (const p of helix) {
-        const ang = p.i * 0.52 + phase;
-        const s = Math.sin(ang);
-        p.x1 = cx + s * amp;
-        p.x2 = cx - s * amp;
-        p.z = Math.cos(ang);
-      }
-
-      ctx.lineCap = 'round';
-
-      // İki iplikçik
-      for (let k = 0; k < 2; k++) {
+    /* ── Çizim: yıldız tozu ── */
+    function drawDust(tSec, dim) {
+      for (const d of dust) {
+        const a = d.a * (0.55 + 0.45 * Math.sin(d.ph + tSec * d.sp)) * dim;
+        if (a <= 0.01) continue;
         ctx.beginPath();
-        for (let i = 0; i < helix.length; i++) {
-          const p = helix[i];
-          const x = k === 0 ? p.x1 : p.x2;
-          if (i === 0) ctx.moveTo(x, p.y);
-          else ctx.lineTo(x, p.y);
-        }
-        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.22 + bass * 0.16).toFixed(3)})`;
-        ctx.lineWidth = 1.25 + bass * 0.9;
-        ctx.stroke();
+        ctx.arc(d.x, d.y, d.r, 0, TAU);
+        ctx.fillStyle = `rgba(255, 255, 255, ${a.toFixed(3)})`;
+        ctx.fill();
       }
+    }
 
-      // Basamaklar (rungs)
-      ctx.lineWidth = 1;
-      for (let i = 0; i < helix.length; i += 2) {
-        const p = helix[i];
-        if (Math.abs(p.x1 - p.x2) < 3) continue;
-        const depth = 1 - Math.abs(p.z);
-        const a = 0.05 + (1 - depth) * 0.09;
-        const grad = ctx.createLinearGradient(p.x1, p.y, p.x2, p.y);
-        grad.addColorStop(0, `rgba(255,255,255,${(a + 0.08).toFixed(3)})`);
-        grad.addColorStop(1, `rgba(255,255,255,${(a + 0.12).toFixed(3)})`);
-        ctx.beginPath();
-        ctx.moveTo(p.x1, p.y);
-        ctx.lineTo(p.x2, p.y);
-        ctx.strokeStyle = grad;
-        ctx.stroke();
-      }
-
-      // Düğüm noktaları
-      for (const p of helix) {
-        const pairs = [[p.x1, p.z, 0], [p.x2, -p.z, 1]];
-        for (const [x, z] of pairs) {
-          const rr = Math.max(0.7, 1.4 + (z + 1) * 0.75 + bass * 1.3);
-          const a = Math.min(0.95, 0.3 + (z + 1) * 0.3 + bass * 0.15);
-          ctx.beginPath();
-          ctx.arc(x, p.y, rr, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`;
-          ctx.fill();
-        }
+    function updateDust(k) {
+      for (const d of dust) {
+        d.x += d.vx * k;
+        d.y += d.vy * k;
+        if (d.x < -4) d.x = W + 4;
+        else if (d.x > W + 4) d.x = -4;
+        if (d.y < -4) d.y = H + 4;
+        else if (d.y > H + 4) d.y = -4;
       }
     }
 
@@ -188,6 +162,7 @@
     function updateAmbient(k) {
       for (const n of ambient) {
         n.ph += n.sp2 * k;
+        n.tw += n.twSp * k;
         n.x += (n.vx + Math.cos(n.ph) * 0.1) * k;
         n.y += (n.vy + Math.sin(n.ph) * 0.1) * k;
 
@@ -236,7 +211,8 @@
           if (Math.abs(dx) > AMBIENT_CONN || Math.abs(dy) > AMBIENT_CONN) continue;
           const dist = Math.hypot(dx, dy);
           if (dist < AMBIENT_CONN) {
-            const alpha = Math.min(0.7, (1 - dist / AMBIENT_CONN) * (0.34 + bass * 0.24)) * dim;
+            const shimmer = 0.86 + 0.14 * Math.sin(a.ph + b.ph + phase * 4);
+            const alpha = Math.min(0.7, (1 - dist / AMBIENT_CONN) * (0.34 + bass * 0.24)) * dim * shimmer;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
@@ -261,11 +237,49 @@
       }
 
       for (const n of ambient) {
-        const rr = n.r + bass * 0.45;
+        const tw = 0.72 + 0.28 * Math.sin(n.tw);
+        const rr = (n.r + bass * 0.5) * (n.big ? 1.3 : 1);
+
+        // Parlak düğümlerde yumuşak hale
+        if (n.big && dim > 0.5) {
+          const halo = rr * 7 + bass * 10;
+          const ha = (0.15 + bass * 0.1) * tw * dim;
+          const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, halo);
+          g.addColorStop(0, `rgba(255, 255, 255, ${ha.toFixed(3)})`);
+          g.addColorStop(0.45, `rgba(215, 220, 235, ${(ha * 0.35).toFixed(3)})`);
+          g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, halo, 0, TAU);
+          ctx.fillStyle = g;
+          ctx.fill();
+        }
+
+        const alpha = Math.min(0.92, (n.big ? 0.64 : 0.42) + bass * 0.3) * tw * dim;
         ctx.beginPath();
-        ctx.arc(n.x, n.y, rr, 0, Math.PI * 2);
-        const a = Math.min(0.85, (0.5 + bass * 0.28) * dim);
-        ctx.fillStyle = `rgba(215, 220, 232, ${a.toFixed(3)})`;
+        ctx.arc(n.x, n.y, rr, 0, TAU);
+        ctx.fillStyle = `rgba(226, 231, 242, ${alpha.toFixed(3)})`;
+        ctx.fill();
+      }
+    }
+
+    /* ── Çizim: tıklama kıvılcımları ── */
+    function updateSparks(k) {
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx * k;
+        s.y += s.vy * k;
+        s.vx *= Math.pow(0.965, k);
+        s.vy *= Math.pow(0.965, k);
+        s.life -= s.decay * k;
+        if (s.life <= 0) sparks.splice(i, 1);
+      }
+    }
+
+    function drawSparks() {
+      for (const s of sparks) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, Math.max(0.4, s.r * s.life), 0, TAU);
+        ctx.fillStyle = `rgba(255, 255, 255, ${(s.life * 0.85).toFixed(3)})`;
         ctx.fill();
       }
     }
@@ -309,7 +323,7 @@
 
         if (hovered) {
           ctx.beginPath();
-          ctx.arc(t.x, t.y, 9, 0, Math.PI * 2);
+          ctx.arc(t.x, t.y, 9, 0, TAU);
           ctx.strokeStyle = c;
           ctx.lineWidth = 1.1;
           ctx.globalAlpha *= 0.55;
@@ -320,12 +334,12 @@
         ctx.shadowBlur = hovered ? 22 : 10;
         ctx.shadowColor = c;
         ctx.beginPath();
-        ctx.arc(t.x, t.y, hovered ? 3.4 : 2.5, 0, Math.PI * 2);
+        ctx.arc(t.x, t.y, hovered ? 3.4 : 2.5, 0, TAU);
         ctx.fillStyle = c;
         ctx.fill();
 
         ctx.beginPath();
-        ctx.arc(t.x, t.y, hovered ? 6.4 : 4.8, 0, Math.PI * 2);
+        ctx.arc(t.x, t.y, hovered ? 6.4 : 4.8, 0, TAU);
         ctx.strokeStyle = c;
         ctx.lineWidth = hovered ? 1.2 : 0.8;
         ctx.stroke();
@@ -383,6 +397,18 @@
       }
     }
 
+    /* ── Şarkı ritmi: BPM + oynatma zamanından vuruş zarfı ── */
+    function beatEnvelope(st, now) {
+      if (!st.playing) return 0;
+      const bpm = clamp(Number(st.bpm) || 142, 60, 200);
+      const beatLen = 60 / bpm;
+      const off = Number(st.beatOffset) || 0;
+      const age = st.musicTimeAt ? Math.max(0, Math.min(0.6, (now - st.musicTimeAt) / 1000)) : 0;
+      const songTime = (st.musicTime || 0) + age - off;
+      const pos = ((songTime / beatLen) % 1 + 1) % 1;
+      return Math.pow(1 - pos, 2.4);
+    }
+
     /* ── Ana döngü ── */
     function frame(now) {
       requestAnimationFrame(frame);
@@ -390,21 +416,23 @@
       const dt = Math.min(48, Math.max(1, now - last));
       last = now;
       const k = dt / 16.67;
+      const tSec = now * 0.001;
 
       const st = SX.state;
-      const bass = st.bass || 0;
+      let bass = st.bass || 0;
+      if (st.playing) bass = clamp(0.18 + beatEnvelope(st, now) * 0.62 + (st.bass || 0) * 0.25, 0, 1);
       phase += (0.00042 + bass * 0.0007) * dt;
 
       ctx.clearRect(0, 0, W, H);
 
       const isMist = preset === 'mist';
-      const isDna = preset === 'dna';
       const fade = reduced ? 1 : Math.min(1, (now - (frame.t0 || (frame.t0 = now))) / 1400);
       ctx.globalAlpha = fade;
 
-      if (isDna) drawHelix(bass);
-
+      drawDust(tSec, isMist ? 0.55 : 1);
+      updateDust(k);
       updateAmbient(k);
+      drawAmbient(bass, isMist ? 0.34 : 1);
 
       // Dalgalar
       for (let i = ripples.length - 1; i >= 0; i--) {
@@ -419,7 +447,9 @@
         ctx.stroke();
       }
 
-      drawAmbient(bass, isMist ? 0.34 : 1);
+      updateSparks(k);
+      drawSparks();
+
       if (!isMist) drawTechs(k);
       updateMeteors(now);
 
@@ -441,13 +471,26 @@
     /* ── Dışa açılan API ── */
     SX.bg = {
       setPreset(name) {
-        preset = name;
-        if (name === 'mist') meteors.length = 0;
+        preset = normalizePreset(name);
+        SX.state.bgPreset = preset;
+        if (preset === 'mist') meteors.length = 0;
+        buildAmbient();
+        buildDust();
       },
       ripple(x, y) {
         if (reduced) return;
-        ripples.push({ x, y, radius: 8, max: 250, alpha: 0.5 });
+        ripples.push({ x, y, radius: 8, max: 260, alpha: 0.5 });
         if (ripples.length > 6) ripples.shift();
+        const burst = preset === 'mist' ? 5 : 10;
+        for (let i = 0; i < burst; i++) {
+          const ang = rand(0, TAU);
+          const sp = rand(1.1, 3.4);
+          sparks.push({
+            x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+            life: 1, decay: rand(0.02, 0.038), r: rand(0.8, 1.9)
+          });
+        }
+        if (sparks.length > 90) sparks.splice(0, sparks.length - 90);
       },
       hitTech(x, y) {
         if (preset === 'mist') return null;
@@ -459,16 +502,17 @@
         return null;
       }
     };
-    if (SX.state.bgPreset) preset = SX.state.bgPreset;
+    if (SX.state.bgPreset) preset = normalizePreset(SX.state.bgPreset);
   }
 
-  /* ══════════════ ALT EKOLAYZER ══════════════ */
+  /* ══════════════ ALT EKOLAYZER (şarkı ritmiyle senkron) ══════════════ */
   function initVisualizer() {
     const canvas = $('#visualizerCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     let W = 0;
     let H = 48;
+    let bars = [];
 
     function resize() {
       const DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -488,31 +532,59 @@
       ctx.clearRect(0, 0, W, H);
 
       const st = SX.state;
-      const spec = st.spectrum;
       const bw = 3;
       const gap = 3.5;
       const step = bw + gap;
       const count = Math.max(10, Math.floor(W / step));
       const startX = (W - (count * step - gap)) / 2;
-      const half = (count - 1) / 2;
+      const half = Math.max(1, (count - 1) / 2);
+      if (bars.length !== count) bars = new Array(count).fill(2);
+
+      /* Ritim: gerçek oynatma zamanı + parçanın BPM'i → vuruş anında yüksel, arasında sön */
+      const playing = !!st.playing;
+      const bpm = clamp(Number(st.bpm) || 142, 60, 200);
+      const beatLen = 60 / bpm;
+      const off = Number(st.beatOffset) || 0;
+      let songTime = 0;
+      let kick = 0;
+      let halfKick = 0;
+      let hat = 0;
+      if (playing) {
+        const age = st.musicTimeAt ? Math.max(0, Math.min(0.6, (now - st.musicTimeAt) / 1000)) : 0;
+        songTime = (st.musicTime || 0) + age - off;
+        const wrap = (v) => ((v % 1) + 1) % 1;
+        kick = Math.pow(1 - wrap(songTime / beatLen), 2.4);
+        halfKick = Math.pow(1 - wrap(songTime / (beatLen * 2)), 2.6);
+        hat = Math.pow(1 - wrap(songTime / (beatLen / 2)), 5) * 0.32;
+      }
 
       for (let i = 0; i < count; i++) {
-        const m = Math.round(Math.abs(i - half));
-        const bias = 1 - m / (half + 1);
-        let v;
-        if (spec && st.playing) {
-          const idx = Math.min(spec.length - 1, Math.floor(Math.pow(m / (half + 1), 1.5) * spec.length * 0.62));
-          v = (spec[idx] || 0) / 255;
-          v = v * (0.5 + bias * 0.5);
+        const dist = Math.abs(i - half) / (half + 1); // 0: merkez, 1: kenar
+        const centerW = Math.pow(1 - dist, 0.85);
+        let target;
+        if (playing) {
+          // Merkezden kenarlara hafif gecikmeli yayılan vuruş dalgası
+          const wrap = (v) => ((v % 1) + 1) % 1;
+          const lagKick = Math.pow(1 - wrap((songTime - dist * 0.055) / beatLen), 2.2);
+          const waveA = 0.5 + 0.5 * Math.sin(dist * 11.5 - songTime * 6.4 + 0.6);
+          const waveB = 0.5 + 0.5 * Math.sin(i * 1.31 + 0.4);
+          const band = 0.72 + 0.28 * waveB;
+          const energy =
+            0.12 +
+            lagKick * (0.46 + 0.42 * centerW) +
+            halfKick * (0.10 + 0.10 * centerW) +
+            hat * (0.35 + dist * 0.55);
+          target = (energy * (0.78 + 0.22 * waveA) + centerW * 0.10) * band;
         } else {
-          v = 0.05 + 0.06 * bias + 0.03 * Math.sin(t * 1.3 + i * 0.4) + 0.02 * Math.sin(t * 0.6 + i * 0.95);
+          target = 0.05 + 0.04 * (1 - dist) + 0.015 * Math.sin(t * 1.3 + i * 0.35);
         }
-        v = clamp(v, 0, 1);
+        target = clamp(target, 0, 1);
+        bars[i] += (target - bars[i]) * 0.42;
+        const v = clamp(bars[i], 0, 1);
         const h = 2 + v * (H - 10);
         const x = startX + i * step;
         const y = H - h;
-        // Zodi4c tarzı monokrom beyaz ekolayzer çubukları
-        const alpha = st.playing ? (0.22 + v * 0.75) : (0.08 + v * 0.35);
+        const alpha = playing ? (0.2 + v * 0.78) : (0.08 + v * 0.3);
         ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, alpha).toFixed(2)})`;
         ctx.beginPath();
         if (ctx.roundRect) {

@@ -25,12 +25,16 @@
     CFG, $, $$, clamp, rand, prefersReduced, formatTime, escapeHtml,
     state: {
       entered: false,
-      bgPreset: 'dna',
+      bgPreset: 'network',
       theme: 'void',
       playing: false,
       bass: 0,
       energy: 0,
       spectrum: null,
+      bpm: 142,
+      beatOffset: 0,
+      musicTime: 0,
+      musicTimeAt: 0,
       palette: { a: [139, 156, 255], b: [94, 234, 212] }
     },
     onEnter: [],
@@ -101,11 +105,12 @@
   };
 
   /* ── Arka plan presetleri ──────────────────────────────── */
-  const PRESETS = ['dna', 'stars', 'mist'];
-  const PRESET_LABELS = { dna: 'DNA Ağı', stars: 'Yıldız Tozu', mist: 'Sis' };
+  const PRESETS = ['network', 'stars', 'mist'];
+  const PRESET_LABELS = { network: 'Takımyıldız Ağı', stars: 'Yıldız Tozu', mist: 'Sis' };
+  const normalizePreset = (name) => (name === 'dna' ? 'network' : PRESETS.includes(name) ? name : 'network');
 
   SX.setBgPreset = function (name, opts = {}) {
-    if (!PRESETS.includes(name)) name = 'dna';
+    name = normalizePreset(String(name || '').toLowerCase());
     SX.state.bgPreset = name;
     try { localStorage.setItem('sorxty_bg', name); } catch (_) { /* yok */ }
     if (SX.bg) SX.bg.setPreset(name);
@@ -121,7 +126,7 @@
   function initVisitors() {
     const el = $('#visitorCount');
     if (!el) return;
-    const base = Number(CFG.visitorBase) || 1280;
+    const base = Number(CFG.visitorBase) || 2120;
     let hits = 0;
     try {
       hits = parseInt(localStorage.getItem('sorxty_visits') || '0', 10) || 0;
@@ -360,9 +365,14 @@
     try { savedTheme = localStorage.getItem('sorxty_theme') || 'void'; } catch (_) { /* yok */ }
     SX.applyTheme(savedTheme, { silent: true });
 
-    let savedBg = 'dna';
-    try { savedBg = localStorage.getItem('sorxty_bg') || 'dna'; } catch (_) { /* yok */ }
-    SX.state.bgPreset = PRESETS.includes(savedBg) ? savedBg : 'dna';
+    let savedBg = 'network';
+    try {
+      savedBg = localStorage.getItem('sorxty_bg') || 'network';
+      const fixed = normalizePreset(String(savedBg).toLowerCase());
+      if (fixed !== savedBg) localStorage.setItem('sorxty_bg', fixed);
+      savedBg = fixed;
+    } catch (_) { savedBg = 'network'; }
+    SX.state.bgPreset = normalizePreset(savedBg);
 
     initEntry();
     initVisitors();
