@@ -1,7 +1,7 @@
 # S O R X T Y — Kişisel Alan
 
 `https://zodi4ctvn.github.io` sitesine benzer tarzda, **Sorxty** için sıfırdan yazılmış kişisel web sitesi.
-Tamamen statiktir (HTML + CSS + JS) ve GitHub Pages'e olduğu gibi yüklenebilir.
+Tamamen statiktir (HTML + CSS + JS) ve GitHub Pages'te yayında: **https://sorxty.github.io**
 
 ## Özellikler
 
@@ -72,6 +72,10 @@ tracks: [
 
 ## GitHub Pages ile yayınlama
 
+Site bu depoda zaten yayında: **https://sorxty.github.io** (`main` dalına `git push` yeterli).
+
+Sıfırdan başka bir hesapta yayınlamak istersen:
+
 1. GitHub'da `sorxty.github.io` adında bir depo oluştur (public).
 2. Bu klasördeki dosyaları depoya yükle:
 
@@ -99,7 +103,7 @@ sorxty/
 └─ assets/
    ├─ css/   style.css · ui.css · overlays.css · responsive.css
    ├─ js/    config.js · core.js · background.js · audio.js · presence.js · interface.js · panels.js
-   └─ img/   avatar.svg (S logosu) · favicon.svg
+   └─ img/   avatar.svg (S logosu) · favicon.svg · og.png (paylaşım görseli)
 ```
 
 ## Lisans / Atıf
