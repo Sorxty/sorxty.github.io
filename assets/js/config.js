@@ -27,7 +27,7 @@ window.SORXTY_CONFIG = {
   // Boş bıraktığın ikonlar soluk görünür ve tıklanınca "henüz eklenmedi" mesajı verir.
   links: {
     discord: '',                  // Örn: 'https://discord.com/users/123...' (boşsa kullanıcı adı kopyalanır)
-    github: '',
+    github: 'https://github.com/Sorxty',
     youtube: 'https://www.youtube.com/@sorxty',
     spotify: '',
     gunslol: 'https://guns.lol/sorxty'
