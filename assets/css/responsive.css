@@ -1,0 +1,318 @@
+/* ══════════════════════════════════════════════════════════════════
+   SORXTY — Duyarlı tasarım, hareket azaltma ve dokunmatik ayarları
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Dokunmatik cihazlarda özel imleci kapat */
+@media (hover: none), (pointer: coarse) {
+  body,
+  a,
+  button,
+  .icon-btn,
+  .social-btn,
+  .project-panel,
+  .ctx-item,
+  .mp-progress {
+    cursor: default !important;
+  }
+  input, textarea { cursor: text !important; }
+}
+
+/* ── Orta boy ekranlar ─────────────────────────────────────── */
+@media (max-width: 900px) {
+  .mp-volume {
+    display: none;
+  }
+
+  .edge-left,
+  .edge-right {
+    gap: 8px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+}
+
+/* ── Tablet / büyük telefon ────────────────────────────────── */
+@media (max-width: 760px) {
+  html,
+  body {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .scene-center {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 74px 14px 100px;
+  }
+
+  /* Kenar tutamaçları köşe düğmelerine dönüşür */
+  .edge-handle,
+  .edge-left,
+  .edge-right {
+    position: fixed;
+    top: 14px;
+    bottom: auto;
+    transform: none;
+    flex-direction: row;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    background: rgba(13, 14, 21, 0.82);
+  }
+
+  .edge-left { left: 14px; }
+  .edge-right { right: 14px; }
+
+  .edge-text,
+  .edge-pointer {
+    display: none !important;
+  }
+
+  .edge-handle .edge-icon {
+    font-size: 18px;
+  }
+
+  .site-footer {
+    display: none;
+  }
+
+  .profile-card {
+    width: 100%;
+    padding: 24px 18px 20px;
+    gap: 16px;
+    border-radius: 22px;
+  }
+
+  .pc-header {
+    gap: 10px 14px;
+  }
+
+  .brand-title {
+    font-size: clamp(1.05rem, 5.6vw, 1.55rem);
+    letter-spacing: 0.24em;
+    text-indent: 0.24em;
+  }
+
+  .pc-spark {
+    width: 20px;
+    height: 20px;
+    border-radius: 7px;
+    font-size: 11px;
+  }
+
+  .typewriter-bio {
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+    margin-top: 6px;
+  }
+
+  .pc-header .visitor-meta {
+    margin-top: 2px;
+    font-size: 0.62rem;
+  }
+
+  .pc-subcards {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .subcard {
+    min-height: 60px;
+    padding: 10px 12px;
+  }
+
+  .social-dock {
+    padding: 4px;
+    border-radius: 16px;
+  }
+
+  .social-btn {
+    height: 42px;
+  }
+
+  .social-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .terminal {
+    bottom: 90px;
+  }
+
+  .terminal-hint {
+    display: none;
+  }
+
+  .terminal-body {
+    max-height: 30vh;
+    min-height: 110px;
+  }
+
+  .music-dock {
+    bottom: 10px;
+    width: calc(100vw - 20px);
+  }
+
+  .music-dropdown {
+    max-height: 46vh;
+  }
+
+  .music-pill {
+    padding: 7px 10px 7px 7px;
+    gap: 8px;
+  }
+
+  .mp-cover-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .toast {
+    bottom: 86px;
+  }
+
+  .skills-inner {
+    padding: 74px 18px 36px;
+  }
+
+  .drawer-close {
+    top: 14px;
+    right: 14px;
+    padding: 8px 13px;
+  }
+
+  /* Projeler dikey listeye döner */
+  .projects-split {
+    flex-direction: column;
+    overflow-y: auto;
+    padding-top: 64px;
+  }
+
+  .project-panel {
+    flex: none !important;
+    min-height: 44vh;
+    padding: 26px 22px 30px;
+    justify-content: flex-end;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .project-panel:last-child {
+    border-bottom: none;
+  }
+
+  .project-num {
+    top: 16px;
+    right: 20px;
+    font-size: 5rem;
+  }
+
+  .project-panel::before {
+    opacity: 0.55;
+  }
+}
+
+/* ── Küçük telefonlar ──────────────────────────────────────── */
+@media (max-width: 400px) {
+  .scene-center {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .profile-card {
+    padding: 20px 14px 16px;
+  }
+
+  .brand-title {
+    font-size: 1.02rem;
+    letter-spacing: 0.18em;
+    text-indent: 0.18em;
+  }
+
+  .pc-status {
+    padding: 2px 7px 2px 5px;
+    font-size: 0.55rem;
+  }
+
+  .mp-time {
+    min-width: 24px;
+    font-size: 0.54rem;
+  }
+
+  .mp-progress-row {
+    gap: 5px;
+  }
+
+  .mp-btn {
+    width: 26px;
+  }
+
+  .dc-links {
+    gap: 5px;
+  }
+
+  .dc-link-btn {
+    font-size: 0.63rem;
+    padding: 7px 8px;
+  }
+}
+
+/* ── Kısa ekranlar (yatay telefon / küçük pencere) ─────────── */
+@media (min-width: 761px) and (max-height: 700px) {
+  html,
+  body {
+    overflow-y: auto;
+  }
+
+  .scene-center {
+    height: auto;
+    min-height: 100vh;
+    padding-top: 32px;
+    padding-bottom: 100px;
+  }
+
+  .profile-card {
+    padding: 24px 28px 22px;
+    gap: 15px;
+  }
+
+  .brand-title {
+    font-size: 1.7rem;
+  }
+
+  .terminal {
+    bottom: 88px;
+  }
+
+  .terminal-body {
+    max-height: 24vh;
+    min-height: 90px;
+  }
+}
+
+/* ── Hareket azaltma ───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+  .card-border-ring::before {
+    display: none;
+  }
+
+  .card-border-ring {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .click-ripple {
+    display: none;
+  }
+}
