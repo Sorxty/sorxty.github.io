@@ -528,28 +528,22 @@
     resize();
     window.addEventListener('resize', resize);
 
-    /* Her bar için sabit karakter: merkeze yakınlık, kendi ağırlığı ve salınım evresi.
-       Böylece çubuklar Zodi4c'deki gibi dalgalı bir spektrum silueti oluşturur;
-       hepsi birlikte vuruşta zıplayıp vuruşlar arasında söner. */
+    /* Zodi4c tarzı: kısa, yuvarlak uçlu çubuklardan oluşan yumuşak bir "tepe"
+       silueti. Tepeler sabit üç katmanlı sinüs dalgasından gelir (yavaşça kayar),
+       tüm siluet ise şarkının vuruşuyla birlikte yukarı doğru kabarıp söner. */
     function buildShape(n) {
       count = n;
       bars = new Array(n).fill(2);
       shape = new Array(n);
       const half = Math.max(1, (n - 1) / 2);
-      let seed = 20261;
-      const rnd = () => {
-        seed = (seed * 1664525 + 1013904223) >>> 0;
-        return seed / 4294967296;
-      };
       for (let i = 0; i < n; i++) {
         const dist = Math.min(1, Math.abs(i - half) / half); // 0: merkez, 1: kenar
-        shape[i] = {
-          dist,
-          fall: Math.pow(1 - dist, 0.62),
-          w: 0.42 + 0.58 * rnd(),
-          ph: rnd() * TAU,
-          speed: 0.72 + 0.56 * rnd()
-        };
+        // Sabit tepe profili: geniş + orta + ince dalga (0.3–1 arası)
+        const w1 = 0.5 + 0.5 * Math.sin(i * 0.17 + 1.3);
+        const w2 = 0.5 + 0.5 * Math.sin(i * 0.39 + 0.4);
+        const w3 = 0.5 + 0.5 * Math.sin(i * 0.83 + 2.2);
+        const hill = Math.pow(w1 * 0.55 + w2 * 0.3 + w3 * 0.15, 1.25);
+        shape[i] = { dist, hill: 0.28 + 0.72 * hill, edge: 0.72 + 0.28 * (1 - dist) };
       }
     }
 
@@ -570,48 +564,46 @@
       if (n !== count) buildShape(n);
 
       /* Ritim: parçanın BPM'i + gerçek oynatma zamanı.
-         Her vuruşta (kick) barlar merkezden kenara yayılan bir dalgayla zıplar,
-         sekizlik vuruşta kısa bir ikinci zıplama olur, vuruşlar arasında söner. */
+         Vuruşta (kick) tüm zemin kabarır, sekizlikte küçük bir ikinci dalga gelir,
+         vuruşlar arasında yavaşça çöker. Siluet şarkıyla birlikte hafifçe kayar. */
       const playing = !!st.playing;
       const bpm = clamp(Number(st.bpm) || 142, 60, 200);
       const beatLen = 60 / bpm;
       const eighthLen = beatLen * 0.5;
       const off = Number(st.beatOffset) || 0;
       let songTime = 0;
-      let beatPos = 0;
       if (playing) {
         const age = st.musicTimeAt ? Math.max(0, Math.min(0.6, (now - st.musicTimeAt) / 1000)) : 0;
         songTime = (st.musicTime || 0) + age - off;
-        beatPos = songTime / beatLen;
       }
-      const barPulse = playing ? 0.9 + 0.1 * Math.sin(beatPos * Math.PI * 0.5) : 0;
+      const kick = playing ? Math.pow(1 - wrap(songTime / beatLen), 2.6) : 0;
+      const halfKick = playing ? Math.pow(1 - wrap(songTime / (beatLen * 2)), 3) : 0;
+      const hat = playing ? Math.pow(1 - wrap(songTime / eighthLen), 4) : 0;
+
+      // Yukarı kabarma seviyesi: vuruş anında en yüksek, sonra yavaşça iner
+      const lift = clamp(0.2 + kick * 0.62 + halfKick * 0.12 + hat * 0.08, 0, 1);
 
       for (let i = 0; i < n; i++) {
         const s = shape[i];
         let target;
         if (playing) {
-          const lag = s.dist * 0.05; // merkezden kenara yayılma gecikmesi (sn)
-          const kick = Math.pow(1 - wrap((songTime - lag) / beatLen), 3.1);
-          const ghost = Math.pow(1 - wrap((songTime - lag) / (beatLen * 2)), 3.4) * 0.26;
-          const hat = Math.pow(1 - wrap((songTime - lag * 0.6) / eighthLen), 5) * 0.34;
-          const wob = 0.5 + 0.5 * Math.sin(s.ph + beatPos * Math.PI * s.speed);
-          const jump =
-            kick * (0.34 + 0.66 * s.w) * (0.55 + 0.45 * s.fall) +
-            ghost * s.fall * (0.4 + 0.6 * s.w) +
-            hat * (0.3 + 0.7 * s.dist) * (0.6 + 0.4 * s.w);
-          target = (0.1 + 0.07 * s.fall + jump * (0.66 + 0.34 * wob)) * barPulse;
-          target += 0.06 * s.fall * s.fall * (0.6 + 0.4 * wob);
+          // Dalga merkezden kenara hafif gecikmeyle yayılır
+          const lag = s.dist * 0.045;
+          const travel = 0.5 + 0.5 * Math.sin(s.dist * 9.5 - songTime * 5.2 + 0.6);
+          const localKick = Math.pow(1 - wrap((songTime - lag) / beatLen), 2.6);
+          target = s.hill * s.edge * (lift * (0.78 + 0.22 * travel) + localKick * 0.22);
+          target = clamp(target, 0, 1) * 0.82;
         } else {
-          target = 0.05 + 0.035 * s.fall + 0.012 * Math.sin(t * 1.2 + i * 0.35);
+          target = 0.045 + 0.05 * s.hill * s.edge + 0.01 * Math.sin(t * 1.2 + i * 0.35);
         }
         target = clamp(target, 0, 1);
-        // Yükselme hızlı, düşme biraz daha yumuşak
-        bars[i] += (target - bars[i]) * (target > bars[i] ? 0.62 : 0.4);
+        // Kabarma hızlı, çökme yavaş (tepe silueti gibi)
+        bars[i] += (target - bars[i]) * (target > bars[i] ? 0.5 : 0.13);
         const v = clamp(bars[i], 0, 1);
         const h = 2 + v * (H - 6);
         const x = startX + i * step;
         const y = H - h;
-        const alpha = playing ? (0.16 + v * 0.84) : (0.08 + v * 0.3);
+        const alpha = playing ? (0.2 + (h / H) * 0.78) : (0.08 + v * 0.3);
         ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, alpha).toFixed(2)})`;
         ctx.beginPath();
         if (ctx.roundRect) {
