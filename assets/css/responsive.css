@@ -91,6 +91,30 @@
     gap: 10px 14px;
   }
 
+  .pc-id {
+    gap: 13px;
+  }
+
+  .pc-avatar-wrap {
+    width: 66px;
+    height: 66px;
+  }
+
+  .pc-avatar-wrap::before {
+    inset: -4px;
+  }
+
+  .pc-avatar-dot {
+    width: 14px;
+    height: 14px;
+    border-width: 2.5px;
+  }
+
+  .entry-avatar-wrap {
+    width: 72px;
+    height: 72px;
+  }
+
   .brand-title {
     font-size: clamp(1.05rem, 5.6vw, 1.55rem);
     letter-spacing: 0.24em;

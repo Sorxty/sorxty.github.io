@@ -23,7 +23,7 @@
   <meta property="og:image:alt" content="Sorxty kişisel sitesi">
   <meta property="og:locale" content="tr_TR">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
-  <link rel="apple-touch-icon" href="assets/img/avatar.svg">
+  <link rel="apple-touch-icon" href="assets/img/avatar.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="S O R X T Y">
@@ -141,6 +141,10 @@
     <div class="entry-grid" aria-hidden="true"></div>
     <div class="entry-spot" aria-hidden="true"></div>
     <div class="entry-inner">
+      <div class="entry-avatar-wrap">
+        <img class="entry-avatar" id="entryAvatar" data-avatar src="assets/img/avatar.gif" alt="Sorxty avatarı" width="86" height="86">
+        <span class="status-dot offline entry-avatar-dot" id="entryStatusDot"></span>
+      </div>
       <span class="entry-eyebrow"><i></i>PERSONAL SPACE<i></i></span>
       <span class="entry-name" id="entryName" aria-label="SORXTY">SORXTY</span>
       <span class="entry-role">fivem scripts <b>·</b> discord bots <b>·</b> interfaces</span>
@@ -226,19 +230,27 @@
       <div class="card-glare" id="cardGlare" aria-hidden="true"></div>
 
       <header class="pc-header">
-        <div class="pc-info">
-          <div class="pc-title-row">
-            <h1 class="brand-title" id="decodeTitle" data-original="S O R X T Y" aria-label="SORXTY">S O R X T Y</h1>
-            <span class="pc-spark" title="sorxty" aria-hidden="true">
-              <svg><use href="#ic-spark" /></svg>
-            </span>
-            <span class="pc-status" title="Discord durumu">
-              <span class="status-dot offline inline" id="mainStatusDot"></span>
-              <span class="pc-status-text" id="pcStatusText">çevrimdışı</span>
-            </span>
+        <div class="pc-id">
+          <div class="pc-avatar-wrap">
+            <img class="pc-avatar" id="pcAvatar" data-avatar src="assets/img/avatar.gif" alt="Sorxty avatarı" width="88" height="88">
+            <span class="status-dot offline pc-avatar-dot" id="pcAvatarDot"></span>
           </div>
-          <div class="typewriter-bio" aria-label="Biyografi">
-            <span class="tw-prefix">~/</span><span class="tw-text" id="twText"></span><span class="tw-cursor">_</span>
+          <div class="pc-info">
+            <div class="pc-title-row">
+              <h1 class="brand-title" id="decodeTitle" data-original="S O R X T Y" aria-label="SORXTY">S O R X T Y</h1>
+              <span class="pc-spark" title="sorxty" aria-hidden="true">
+                <svg><use href="#ic-spark" /></svg>
+              </span>
+            </div>
+            <div class="typewriter-bio" aria-label="Biyografi">
+              <span class="tw-prefix">~/</span><span class="tw-text" id="twText"></span><span class="tw-cursor">_</span>
+            </div>
+            <div class="pc-meta-row">
+              <span class="pc-status" title="Discord durumu">
+                <span class="status-dot offline inline" id="mainStatusDot"></span>
+                <span class="pc-status-text" id="pcStatusText">çevrimdışı</span>
+              </span>
+            </div>
           </div>
         </div>
         <div class="visitor-meta" title="Ziyaretçi sayacı">
@@ -347,6 +359,10 @@
   <div class="overlay hidden" id="discordModal" role="dialog" aria-modal="true" aria-label="Discord profili">
     <div class="dc-card" id="dcCard">
       <div class="dc-banner" id="dcBanner"></div>
+      <div class="dc-avatar-wrap">
+        <img class="dc-avatar" id="dcAvatar" data-avatar src="assets/img/avatar.gif" alt="Sorxty avatarı" width="80" height="80">
+        <span class="status-dot offline dc-avatar-dot" id="dcAvatarDot"></span>
+      </div>
       <button type="button" class="dc-close" id="dcClose" aria-label="Kapat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
           <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />

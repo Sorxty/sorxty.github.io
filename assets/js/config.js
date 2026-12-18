@@ -8,6 +8,7 @@ window.SORXTY_CONFIG = {
   name: 'Sorxty',
   brand: 'S O R X T Y',          // Kart üzerindeki büyük başlık
   entryName: 'SORXTY',            // Giriş perdesindeki yazı
+  avatar: 'assets/img/avatar.gif', // Profil fotoğrafı (giriş perdesi, kart ve Discord penceresi)
   discordUsername: 'sorxty',      // Discord kullanıcı adı (kopyalama için)
   discordId: '',                  // Lanyard canlı durum için Discord kullanıcı ID'n (opsiyonel)
   // Örnek: discordId: '123456789012345678'
@@ -16,7 +17,7 @@ window.SORXTY_CONFIG = {
   bio: [
     'discord bot & otomasyon',
     'fivem scriptleri',
-    'python • javascript • lua',
+    'C / C++ • Lua • Python',
     'arayüz & animasyon'
   ],
 
@@ -58,7 +59,7 @@ window.SORXTY_CONFIG = {
       lang: 'JavaScript',
       stars: 0,
       desc: 'Lanyard entegrasyonu, etkileşimli terminal ve parçacık ağına sahip kişisel web sitesi.',
-      url: ''                     // örn: 'https://github.com/sorxty/sorxty.github.io'
+      url: 'https://github.com/Sorxty/sorxty.github.io'
     },
     {
       title: 'discord-bot',

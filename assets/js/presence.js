@@ -13,6 +13,7 @@
 
   const el = {
     mainStatus: $('#mainStatusDot'), miniStatus: $('#miniStatusDot'), entryStatus: $('#entryStatusDot'), dcStatus: $('#dcStatusDot'),
+    pcAvatarDot: $('#pcAvatarDot'), dcAvatarDot: $('#dcAvatarDot'),
     pcStatusText: $('#pcStatusText'),
     pillUsername: $('#pillUsername'), pillBadge: $('#pillBadge'), handle: $('#subcardHandle'),
     activityArt: $('#activityArt'), activityText: $('#activityText'), activityDot: $('#activityDot'),
@@ -66,7 +67,7 @@
   };
 
   function setDots(status) {
-    [el.mainStatus, el.miniStatus, el.entryStatus, el.dcStatus].forEach((d) => {
+    [el.mainStatus, el.miniStatus, el.entryStatus, el.dcStatus, el.pcAvatarDot, el.dcAvatarDot].forEach((d) => {
       if (!d) return;
       d.classList.remove('online', 'idle', 'dnd', 'offline');
       d.classList.add(status);
@@ -393,6 +394,12 @@
 
   /* ── Kurulum ── */
   function boot() {
+    // Profil fotoğrafı: config.js → avatar (tüm avatar görsellerine uygulanır)
+    if (CFG.avatar) {
+      document.querySelectorAll('img[data-avatar]').forEach((img) => {
+        if (img.getAttribute('src') !== CFG.avatar) img.src = CFG.avatar;
+      });
+    }
     buildModalLinks();
 
     if (el.subcard) el.subcard.addEventListener('click', openModal);

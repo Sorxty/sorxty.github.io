@@ -379,6 +379,35 @@
   border-radius: 18px 18px 0 0;
 }
 
+/* Zodi4c tarzı: banner'ın üzerine taşan yuvarlak avatar */
+.dc-avatar-wrap {
+  position: absolute;
+  top: 74px;
+  left: 16px;
+  z-index: 2;
+  width: 80px;
+  height: 80px;
+}
+
+.dc-avatar {
+  display: block;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 5px solid #1e1f26;
+  object-fit: cover;
+  background: #0a0a0c;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+.dc-avatar-dot {
+  right: 4px;
+  bottom: 4px;
+  width: 16px;
+  height: 16px;
+  border: 3px solid #1e1f26;
+}
+
 .dc-close {
   position: absolute;
   top: 10px;
@@ -408,7 +437,7 @@
 }
 
 .dc-body {
-  padding: 18px 18px 18px;
+  padding: 52px 18px 18px;
 }
 
 .dc-name-row {
