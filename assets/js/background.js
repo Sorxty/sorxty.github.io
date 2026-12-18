@@ -510,9 +510,12 @@
     const canvas = $('#visualizerCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    const TAU = Math.PI * 2;
     let W = 0;
     let H = 48;
+    let count = 0;
     let bars = [];
+    let shape = [];
 
     function resize() {
       const DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -525,6 +528,33 @@
     resize();
     window.addEventListener('resize', resize);
 
+    /* Her bar için sabit karakter: merkeze yakınlık, kendi ağırlığı ve salınım evresi.
+       Böylece çubuklar Zodi4c'deki gibi dalgalı bir spektrum silueti oluşturur;
+       hepsi birlikte vuruşta zıplayıp vuruşlar arasında söner. */
+    function buildShape(n) {
+      count = n;
+      bars = new Array(n).fill(2);
+      shape = new Array(n);
+      const half = Math.max(1, (n - 1) / 2);
+      let seed = 20261;
+      const rnd = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      for (let i = 0; i < n; i++) {
+        const dist = Math.min(1, Math.abs(i - half) / half); // 0: merkez, 1: kenar
+        shape[i] = {
+          dist,
+          fall: Math.pow(1 - dist, 0.62),
+          w: 0.42 + 0.58 * rnd(),
+          ph: rnd() * TAU,
+          speed: 0.72 + 0.56 * rnd()
+        };
+      }
+    }
+
+    const wrap = (v) => ((v % 1) + 1) % 1;
+
     function frame(now) {
       requestAnimationFrame(frame);
       if (document.hidden || !W) return;
@@ -535,60 +565,57 @@
       const bw = 3;
       const gap = 3.5;
       const step = bw + gap;
-      const count = Math.max(10, Math.floor(W / step));
-      const startX = (W - (count * step - gap)) / 2;
-      const half = Math.max(1, (count - 1) / 2);
-      if (bars.length !== count) bars = new Array(count).fill(2);
+      const n = Math.max(10, Math.floor(W / step));
+      const startX = (W - (n * step - gap)) / 2;
+      if (n !== count) buildShape(n);
 
-      /* Ritim: gerçek oynatma zamanı + parçanın BPM'i → vuruş anında yüksel, arasında sön */
+      /* Ritim: parçanın BPM'i + gerçek oynatma zamanı.
+         Her vuruşta (kick) barlar merkezden kenara yayılan bir dalgayla zıplar,
+         sekizlik vuruşta kısa bir ikinci zıplama olur, vuruşlar arasında söner. */
       const playing = !!st.playing;
       const bpm = clamp(Number(st.bpm) || 142, 60, 200);
       const beatLen = 60 / bpm;
+      const eighthLen = beatLen * 0.5;
       const off = Number(st.beatOffset) || 0;
       let songTime = 0;
-      let kick = 0;
-      let halfKick = 0;
-      let hat = 0;
+      let beatPos = 0;
       if (playing) {
         const age = st.musicTimeAt ? Math.max(0, Math.min(0.6, (now - st.musicTimeAt) / 1000)) : 0;
         songTime = (st.musicTime || 0) + age - off;
-        const wrap = (v) => ((v % 1) + 1) % 1;
-        kick = Math.pow(1 - wrap(songTime / beatLen), 2.4);
-        halfKick = Math.pow(1 - wrap(songTime / (beatLen * 2)), 2.6);
-        hat = Math.pow(1 - wrap(songTime / (beatLen / 2)), 5) * 0.32;
+        beatPos = songTime / beatLen;
       }
+      const barPulse = playing ? 0.9 + 0.1 * Math.sin(beatPos * Math.PI * 0.5) : 0;
 
-      for (let i = 0; i < count; i++) {
-        const dist = Math.abs(i - half) / (half + 1); // 0: merkez, 1: kenar
-        const centerW = Math.pow(1 - dist, 0.85);
+      for (let i = 0; i < n; i++) {
+        const s = shape[i];
         let target;
         if (playing) {
-          // Merkezden kenarlara hafif gecikmeli yayılan vuruş dalgası
-          const wrap = (v) => ((v % 1) + 1) % 1;
-          const lagKick = Math.pow(1 - wrap((songTime - dist * 0.055) / beatLen), 2.2);
-          const waveA = 0.5 + 0.5 * Math.sin(dist * 11.5 - songTime * 6.4 + 0.6);
-          const waveB = 0.5 + 0.5 * Math.sin(i * 1.31 + 0.4);
-          const band = 0.72 + 0.28 * waveB;
-          const energy =
-            0.12 +
-            lagKick * (0.46 + 0.42 * centerW) +
-            halfKick * (0.10 + 0.10 * centerW) +
-            hat * (0.35 + dist * 0.55);
-          target = (energy * (0.78 + 0.22 * waveA) + centerW * 0.10) * band;
+          const lag = s.dist * 0.05; // merkezden kenara yayılma gecikmesi (sn)
+          const kick = Math.pow(1 - wrap((songTime - lag) / beatLen), 3.1);
+          const ghost = Math.pow(1 - wrap((songTime - lag) / (beatLen * 2)), 3.4) * 0.26;
+          const hat = Math.pow(1 - wrap((songTime - lag * 0.6) / eighthLen), 5) * 0.34;
+          const wob = 0.5 + 0.5 * Math.sin(s.ph + beatPos * Math.PI * s.speed);
+          const jump =
+            kick * (0.34 + 0.66 * s.w) * (0.55 + 0.45 * s.fall) +
+            ghost * s.fall * (0.4 + 0.6 * s.w) +
+            hat * (0.3 + 0.7 * s.dist) * (0.6 + 0.4 * s.w);
+          target = (0.1 + 0.07 * s.fall + jump * (0.66 + 0.34 * wob)) * barPulse;
+          target += 0.06 * s.fall * s.fall * (0.6 + 0.4 * wob);
         } else {
-          target = 0.05 + 0.04 * (1 - dist) + 0.015 * Math.sin(t * 1.3 + i * 0.35);
+          target = 0.05 + 0.035 * s.fall + 0.012 * Math.sin(t * 1.2 + i * 0.35);
         }
         target = clamp(target, 0, 1);
-        bars[i] += (target - bars[i]) * 0.42;
+        // Yükselme hızlı, düşme biraz daha yumuşak
+        bars[i] += (target - bars[i]) * (target > bars[i] ? 0.62 : 0.4);
         const v = clamp(bars[i], 0, 1);
-        const h = 2 + v * (H - 10);
+        const h = 2 + v * (H - 6);
         const x = startX + i * step;
         const y = H - h;
-        const alpha = playing ? (0.2 + v * 0.78) : (0.08 + v * 0.3);
+        const alpha = playing ? (0.16 + v * 0.84) : (0.08 + v * 0.3);
         ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, alpha).toFixed(2)})`;
         ctx.beginPath();
         if (ctx.roundRect) {
-          ctx.roundRect(x, y, bw, h, 2);
+          ctx.roundRect(x, y, bw, h, 1.5);
           ctx.fill();
         } else {
           ctx.fillRect(x, y, bw, h);

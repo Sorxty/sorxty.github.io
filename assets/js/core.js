@@ -231,7 +231,27 @@
     if (!curtain) return;
 
     const entryName = $('#entryName');
-    if (entryName && CFG.entryName) entryName.textContent = CFG.entryName;
+    const entryText = String(CFG.entryName || (entryName && entryName.textContent) || 'SORXTY').trim();
+    if (entryName) {
+      // Harf harf açılan isim (CSS: .entry-letter)
+      entryName.textContent = '';
+      entryName.setAttribute('aria-label', entryText);
+      Array.from(entryText).forEach((ch, i) => {
+        const letter = document.createElement('span');
+        letter.className = 'entry-letter';
+        letter.setAttribute('aria-hidden', 'true');
+        letter.style.setProperty('--i', String(i));
+        letter.textContent = ch === ' ' ? '\u00A0' : ch;
+        entryName.appendChild(letter);
+      });
+    }
+    // Fareyi takip eden yumuşak ışık
+    curtain.addEventListener('pointermove', (e) => {
+      const r = curtain.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      curtain.style.setProperty('--ex', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+      curtain.style.setProperty('--ey', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+    }, { passive: true });
     const footer = $('#footerBrand');
     if (footer) footer.textContent = `© ${new Date().getFullYear()} ${CFG.name || 'Sorxty'}`;
 
