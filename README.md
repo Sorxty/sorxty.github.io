@@ -5,7 +5,7 @@ Tamamen statiktir (HTML + CSS + JS) ve GitHub Pages'te yayında: **https://sorxt
 
 ## Özellikler
 
-- **Giriş perdesi** — Zodi4c tarzı minimal açılış: dönen ışıklı monogram rozeti, ince ızgara, renkli ışık lekeleri, fareyi takip eden parlama, harf harf açılan `SORXTY` yazısı ve parıltılı "GİRİŞ YAP" düğmesi; tıkla, düğmeye bas veya Enter'a bas, içeri gir (müzik de bu tıkla başlar).
+- **Giriş perdesi** — Zodi4c tarzı minimal açılış: ince ızgara, renkli ışık lekeleri, fareyi takip eden parlama, harf harf açılan `SORXTY` yazısı ve parıltılı "GİRİŞ YAP" düğmesi; tıkla, düğmeye bas veya Enter'a bas, içeri gir (müzik de bu tıkla başlar).
 - **Özel imleç** — Zodi4c tarzı ince X nişangâhı: siyah dış çizgi, beyaz çizgi ve merkezde `#8b9cff` nokta; link/butonlarda halka + X + noktalı büyük sürüm (CSS `cursor: url(...)`, dokunmatikte kapalı).
 - **Cam efektli kimlik kartı** — profil fotoğrafı kullanılmaz; dönen ışıklı kenarlık, 3B eğim, fare parlaması, çözülen başlık (`S O R X T Y`), daktilo biyografi, durum rozeti ve ziyaretçi sayacı.
 - **Discord varlığı** — [Lanyard](https://github.com/Phineas/lanyard) ile canlı durum, Spotify ilerleme çubuğu, aktivite ve tıklanınca açılan Discord kartı (fotoğrafsız).
